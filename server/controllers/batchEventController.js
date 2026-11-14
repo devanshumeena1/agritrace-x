@@ -13,13 +13,15 @@ const createBatchEvent = async (req, res) => {
       performedBy
     } = req.body;
 
+    const resolvedPerformedBy = performedBy || (req.user ? req.user.name : null);
+
     // Check required fields
     if (
       !batchId ||
       !eventType ||
       !location ||
       !description ||
-      !performedBy
+      !resolvedPerformedBy
     ) {
       return res.status(400).json({
         success: false,
@@ -43,7 +45,7 @@ const createBatchEvent = async (req, res) => {
       eventType,
       location,
       description,
-      performedBy
+      performedBy: resolvedPerformedBy
     });
 
     res.status(201).json({

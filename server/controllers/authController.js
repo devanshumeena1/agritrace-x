@@ -1,7 +1,7 @@
-
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Organization = require("../models/Organization");
 
 const createToken = (user) => {
   return jwt.sign(
@@ -13,7 +13,7 @@ const createToken = (user) => {
 
 const login = async (req, res) => {
   try {
-   const { email, password } = req.body || {};
+    const { email, password } = req.body || {};
 
     if (
       typeof email !== "string" ||
@@ -28,7 +28,7 @@ const login = async (req, res) => {
 
     const user = await User.findOne({
       email: email.trim().toLowerCase()
-    }).select("+password");
+    }).select("+password").populate("organizationId", "name type location status");
 
     if (
       !user ||
@@ -40,6 +40,15 @@ const login = async (req, res) => {
       });
     }
 
+    // Check if assigned organization is suspended
+    if (user.role !== "admin" && user.organizationId) {
+      if (user.organizationId.status === "suspended") {
+        return res.status(403).json({
+          message: "Your organization is suspended. Access denied."
+        });
+      }
+    }
+
     return res.json({
       success: true,
       token: createToken(user),
@@ -48,7 +57,8 @@ const login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        organizationId: user.organizationId
+        organizationId: user.organizationId?._id || user.organizationId,
+        organization: user.organizationId || null
       }
     });
   } catch (error) {
@@ -81,7 +91,7 @@ const createUser = async (req, res) => {
       !allowedRoles.includes(role)
     ) {
       return res.status(400).json({
-        message: "Invalid user details, role or password"
+        message: "Invalid user details, role or password (minimum 12 characters)"
       });
     }
 
@@ -132,17 +142,45 @@ const createUser = async (req, res) => {
   }
 };
 
-const getMe = (req, res) => {
-  res.json({
-    success: true,
-    user: {
-      id: req.user._id,
-      name: req.user.name,
-      email: req.user.email,
-      role: req.user.role,
-      organizationId: req.user.organizationId
-    }
-  });
+const getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate("organizationId", "name type location status");
+    res.json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        organizationId: user.organizationId?._id || user.organizationId,
+        organization: user.organizationId || null
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching user details"
+    });
+  }
 };
 
-module.exports = { login, createUser, getMe };
+// Admin lists all users
+const getUsers = async (req, res) => {
+  try {
+    const users = await User.find()
+      .populate("organizationId", "name type status")
+      .select("-password")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      count: users.length,
+      users
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch users"
+    });
+  }
+};
+
+module.exports = { login, createUser, getMe, getUsers };

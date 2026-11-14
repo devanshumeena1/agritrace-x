@@ -1,12 +1,11 @@
-
 const express = require("express");
-
 const {
   createOrganization,
   assignUser,
-  getOrganizations
+  getOrganizations,
+  updateOrganizationStatus,
+  getMyOrganization
 } = require("../controllers/organizationController");
-
 const {
   protect,
   authorize
@@ -14,14 +13,17 @@ const {
 
 const router = express.Router();
 
-router.use(protect, authorize("admin"));
+router.use(protect);
 
-router.post("/", createOrganization);
+// Current user's assigned organization
+router.get("/me", getMyOrganization);
+
+// List organizations
 router.get("/", getOrganizations);
 
-router.patch(
-  "/:organizationId/users/:userId",
-  assignUser
-);
+// Admin-only operations
+router.post("/", authorize("admin"), createOrganization);
+router.patch("/:organizationId/status", authorize("admin"), updateOrganizationStatus);
+router.patch("/:organizationId/users/:userId", authorize("admin"), assignUser);
 
 module.exports = router;

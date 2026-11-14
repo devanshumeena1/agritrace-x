@@ -1,13 +1,25 @@
-
 const Batch = require("../models/Batch");
 const Inventory = require("../models/Inventory");
+const Organization = require("../models/Organization");
 
 // Initialize inventory for a batch
 const initializeInventory = async (req, res) => {
   try {
-    const { batchId, holder, location, quantity, unit } = req.body;
+    const { batchId, holder, location, quantity, unit, organizationId } = req.body;
 
-    if (!batchId || !holder || !location || quantity == null) {
+    // Determine holder organization
+    let resolvedHolder = holder;
+    let resolvedOrgId = organizationId || (req.user ? req.user.organizationId : null);
+
+    if (req.user && req.user.organizationId) {
+      const org = await Organization.findById(req.user.organizationId);
+      if (org) {
+        resolvedHolder = resolvedHolder || org.name;
+        resolvedOrgId = org._id;
+      }
+    }
+
+    if (!batchId || !resolvedHolder || (!location && !req.user?.organizationId) || quantity == null) {
       return res.status(400).json({
         success: false,
         message: "Please provide all required fields"
@@ -23,11 +35,11 @@ const initializeInventory = async (req, res) => {
       });
     }
 
+    const numQty = Number(quantity);
     if (
-      typeof quantity !== "number" ||
-      !Number.isFinite(quantity) ||
-      quantity <= 0 ||
-      quantity > batch.quantity
+      !Number.isFinite(numQty) ||
+      numQty <= 0 ||
+      numQty > batch.quantity
     ) {
       return res.status(400).json({
         success: false,
@@ -42,20 +54,21 @@ const initializeInventory = async (req, res) => {
       });
     }
 
-    const existing = await Inventory.findOne({ batchId });
+    const existing = await Inventory.findOne({ batchId, holder: resolvedHolder });
 
     if (existing) {
       return res.status(409).json({
         success: false,
-        message: "Inventory already initialized for this batch"
+        message: "Inventory already initialized for this batch and holder"
       });
     }
 
     const inventory = await Inventory.create({
       batchId,
-      holder,
-      location,
-      quantity,
+      holder: resolvedHolder,
+      organizationId: resolvedOrgId || null,
+      location: location || batch.origin,
+      quantity: numQty,
       unit: unit || batch.unit
     });
 
@@ -73,8 +86,38 @@ const initializeInventory = async (req, res) => {
   }
 };
 
+// Get all inventory (filterable by user organization or all for admin)
+const getInventory = async (req, res) => {
+  try {
+    const query = {};
 
-// Get inventory for a batch
+    if (req.user && req.user.role !== "admin") {
+      const orgId = req.user.organizationId;
+      if (orgId) {
+        const org = await Organization.findById(orgId);
+        query.$or = [
+          { organizationId: orgId },
+          ...(org ? [{ holder: { $regex: new RegExp(`^${org.name.trim()}$`, "i") } }] : [])
+        ];
+      }
+    }
+
+    const inventory = await Inventory.find(query).sort({ updatedAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: inventory.length,
+      data: inventory
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// Get inventory for a specific batch
 const getBatchInventory = async (req, res) => {
   try {
     const inventory = await Inventory.find({
@@ -97,5 +140,6 @@ const getBatchInventory = async (req, res) => {
 
 module.exports = {
   initializeInventory,
+  getInventory,
   getBatchInventory
 };

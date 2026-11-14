@@ -1,9 +1,9 @@
-
 const express = require("express");
 const {
   login,
   createUser,
-  getMe
+  getMe,
+  getUsers
 } = require("../controllers/authController");
 
 const {
@@ -15,9 +15,11 @@ const router = express.Router();
 
 router.post("/login", login);
 
-// Only an authenticated admin can provision users.
+// Admin-only user management
 router.post("/users", protect, authorize("admin"), createUser);
+router.get("/users", protect, authorize("admin"), getUsers);
 
+// Current authenticated user
 router.get("/me", protect, getMe);
 
 module.exports = router;

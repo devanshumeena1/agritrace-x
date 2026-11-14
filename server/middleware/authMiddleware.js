@@ -1,6 +1,7 @@
 
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Organization = require("../models/Organization");
 
 const protect = async (req, res, next) => {
   try {
@@ -44,4 +45,56 @@ const authorize = (...roles) => {
   };
 };
 
-module.exports = { protect, authorize };
+// Ensures operational users belong to an active, approved organization
+const requireApprovedOrg = async (req, res, next) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        message: "Authentication required"
+      });
+    }
+
+    // Platform admin can operate across organizations or with their assigned org
+    if (req.user.role === "admin") {
+      if (req.user.organizationId) {
+        req.organization = await Organization.findById(req.user.organizationId);
+      }
+      return next();
+    }
+
+    if (!req.user.organizationId) {
+      return res.status(403).json({
+        message: "User is not assigned to any organization"
+      });
+    }
+
+    const org = await Organization.findById(req.user.organizationId);
+
+    if (!org) {
+      return res.status(403).json({
+        message: "Assigned organization not found"
+      });
+    }
+
+    if (org.status === "suspended") {
+      return res.status(403).json({
+        message: "Organization is suspended"
+      });
+    }
+
+    if (org.status !== "approved") {
+      return res.status(403).json({
+        message: `Organization is ${org.status}, approval required`
+      });
+    }
+
+    req.organization = org;
+    next();
+  } catch (error) {
+    return res.status(500).json({
+      message: "Error verifying organization status"
+    });
+  }
+};
+
+module.exports = { protect, authorize, requireApprovedOrg };

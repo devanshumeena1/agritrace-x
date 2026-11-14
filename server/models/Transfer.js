@@ -16,10 +16,24 @@ const transferSchema = new mongoose.Schema(
       trim: true
     },
 
+    fromOrganizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization",
+      default: null,
+      index: true
+    },
+
     toParty: {
       type: String,
       required: true,
       trim: true
+    },
+
+    toOrganizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization",
+      default: null,
+      index: true
     },
 
     fromLocation: {

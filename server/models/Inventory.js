@@ -16,6 +16,13 @@ const inventorySchema = new mongoose.Schema(
       trim: true
     },
 
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization",
+      default: null,
+      index: true
+    },
+
     location: {
       type: String,
       required: true,

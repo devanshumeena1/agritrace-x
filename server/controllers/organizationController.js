@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const Organization = require("../models/Organization");
 const User = require("../models/User");
@@ -6,7 +5,7 @@ const User = require("../models/User");
 // Admin creates an approved organization
 const createOrganization = async (req, res) => {
   try {
-    const { name, type, email, location } = req.body || {};
+    const { name, type, email, location, status } = req.body || {};
 
     if (
       !name ||
@@ -31,7 +30,7 @@ const createOrganization = async (req, res) => {
       type,
       email,
       location,
-      status: "approved",
+      status: status || "approved",
       createdBy: req.user._id
     });
 
@@ -120,10 +119,15 @@ const assignUser = async (req, res) => {
   }
 };
 
-// Admin lists organizations
+// Admin lists organizations (or operational users list approved ones)
 const getOrganizations = async (req, res) => {
   try {
-    const organizations = await Organization.find()
+    const filter = {};
+    if (req.user && req.user.role !== "admin") {
+      filter.status = "approved";
+    }
+
+    const organizations = await Organization.find(filter)
       .sort({ createdAt: -1 });
 
     return res.json({
@@ -137,8 +141,73 @@ const getOrganizations = async (req, res) => {
   }
 };
 
+// Update organization status (approve / suspend) - Admin only
+const updateOrganizationStatus = async (req, res) => {
+  try {
+    const { organizationId } = req.params;
+    const { status } = req.body;
+
+    if (!["pending", "approved", "suspended"].includes(status)) {
+      return res.status(400).json({
+        message: "Invalid status. Must be pending, approved, or suspended."
+      });
+    }
+
+    const organization = await Organization.findByIdAndUpdate(
+      organizationId,
+      { status },
+      { new: true }
+    );
+
+    if (!organization) {
+      return res.status(404).json({
+        message: "Organization not found"
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: `Organization status updated to ${status}`,
+      organization
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to update organization status"
+    });
+  }
+};
+
+// Operational user gets their own assigned organization
+const getMyOrganization = async (req, res) => {
+  try {
+    if (!req.user.organizationId) {
+      return res.status(404).json({
+        message: "No organization assigned to this user"
+      });
+    }
+
+    const organization = await Organization.findById(req.user.organizationId);
+    if (!organization) {
+      return res.status(404).json({
+        message: "Organization not found"
+      });
+    }
+
+    return res.json({
+      success: true,
+      organization
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch organization"
+    });
+  }
+};
+
 module.exports = {
   createOrganization,
   assignUser,
-  getOrganizations
+  getOrganizations,
+  updateOrganizationStatus,
+  getMyOrganization
 };
