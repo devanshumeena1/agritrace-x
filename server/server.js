@@ -10,6 +10,7 @@ const traceRoutes = require("./routes/traceRoutes");
 const blockchainRoutes = require("./routes/blockchainRoutes");
 const authRoutes = require("./routes/authRoutes");
 const organizationRoutes = require("./routes/organizationRoutes");
+const inspectionRoutes = require("./routes/inspectionRoutes");
 require("dotenv").config();
 
 const app = express();
@@ -27,6 +28,7 @@ app.use("/api/trace", traceRoutes);
 app.use("/api/blockchain", blockchainRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/organizations", organizationRoutes);
+app.use("/api/inspections", inspectionRoutes);
 // Test route
 app.get("/", (req, res) => {
     res.send("AgriTrace X Backend is running!");
