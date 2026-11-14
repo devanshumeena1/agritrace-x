@@ -1,6 +1,7 @@
 const express = require("express");
 const {
   createBatch,
+  splitBatch,
   getBatches,
   getBatchById
 } = require("../controllers/batchController");
@@ -23,6 +24,15 @@ router.post(
   authorize("collection_center", "admin"),
   requireApprovedOrg,
   createBatch
+);
+
+// Split parent batch into child cartons (Exporter, Collection Center, Warehouse, Admin)
+router.post(
+  "/:batchId/split",
+  protect,
+  authorize("exporter", "collection_center", "warehouse", "admin"),
+  requireApprovedOrg,
+  splitBatch
 );
 
 module.exports = router;

@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const batchSchema = new mongoose.Schema(
@@ -43,6 +42,34 @@ const batchSchema = new mongoose.Schema(
         "Delivered"
       ],
       default: "Registered"
+    },
+
+    // Genealogy and carton-splitting relationships
+    parentBatchId: {
+      type: String,
+      default: null,
+      index: true
+    },
+
+    isCarton: {
+      type: Boolean,
+      default: false
+    },
+
+    cartonIndex: {
+      type: Number,
+      default: null
+    },
+
+    cartonCount: {
+      type: Number,
+      default: null
+    },
+
+    // Optional cached blockchain anchor transaction hash
+    txHash: {
+      type: String,
+      default: null
     }
   },
   {
