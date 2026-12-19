@@ -4,6 +4,11 @@ require("dotenv").config();
 module.exports = {
   solidity: "0.8.24",
 
+  paths: {
+    cache: "./cache",
+    artifacts: "./artifacts"
+  },
+
   networks: {
     amoy: {
       url: process.env.AMOY_RPC_URL,

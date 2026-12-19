@@ -133,21 +133,30 @@ export default function WarehouseDashboard() {
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-label">Pending Inbound</div>
-          <div className="stat-value" style={{ color: incomingTransfers.length > 0 ? "#b78103" : "var(--primary)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Pending Inbound</div>
+            <span style={{ fontSize: "20px" }}>📥</span>
+          </div>
+          <div className="stat-value" style={{ color: incomingTransfers.length > 0 ? "var(--accent-amber)" : "var(--primary)" }}>
             {incomingTransfers.length}
           </div>
           <div className="stat-subtext">Awaiting gate confirmation</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Stored Inventory</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Stored Inventory</div>
+            <span style={{ fontSize: "20px" }}>🏢</span>
+          </div>
           <div className="stat-value">
-            {inventory.reduce((sum, item) => sum + (item.quantity || 0), 0)} <small>kg</small>
+            {inventory.reduce((sum, item) => sum + (item.quantity || 0), 0)} <small style={{ fontSize: "16px", color: "var(--text-muted)" }}>kg</small>
           </div>
           <div className="stat-subtext">Across {inventory.length} distinct batches</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Processed Transfers</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Processed Transfers</div>
+            <span style={{ fontSize: "20px" }}>🚚</span>
+          </div>
           <div className="stat-value">{allTransfers.filter(t => t.status === "Accepted").length}</div>
           <div className="stat-subtext">Lifetime movements</div>
         </div>

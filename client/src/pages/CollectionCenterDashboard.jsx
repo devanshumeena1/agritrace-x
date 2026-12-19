@@ -151,24 +151,36 @@ export default function CollectionCenterDashboard() {
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-label">Batches Registered</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Batches Registered</div>
+            <span style={{ fontSize: "20px" }}>🌾</span>
+          </div>
           <div className="stat-value">{batches.length}</div>
           <div className="stat-subtext">Total collection volume</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">On-Hand Stock</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">On-Hand Stock</div>
+            <span style={{ fontSize: "20px" }}>📦</span>
+          </div>
           <div className="stat-value">
-            {inventory.reduce((sum, item) => sum + (item.quantity || 0), 0)} <small>kg</small>
+            {inventory.reduce((sum, item) => sum + (item.quantity || 0), 0)} <small style={{ fontSize: "16px", color: "var(--text-muted)" }}>kg</small>
           </div>
           <div className="stat-subtext">Across {inventory.length} lots</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Active Dispatches</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Active Dispatches</div>
+            <span style={{ fontSize: "20px" }}>🚚</span>
+          </div>
           <div className="stat-value">{transfers.filter(t => t.status === "Pending").length}</div>
           <div className="stat-subtext">In transit to warehouses</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Completed Transfers</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Completed Transfers</div>
+            <span style={{ fontSize: "20px" }}>✅</span>
+          </div>
           <div className="stat-value">{transfers.filter(t => t.status === "Accepted").length}</div>
           <div className="stat-subtext">Successfully received</div>
         </div>

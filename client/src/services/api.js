@@ -1,8 +1,9 @@
 // Centralized API client for AgriTrace X
 
-export const API_URL =
+export const API_URL = (
   import.meta.env.VITE_API_URL ||
-  `http://${window.location.hostname}:5000`;
+  `http://${window.location.hostname}:5000`
+).replace(/\/+$/, "");
 
 export async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem("agritrace_token");

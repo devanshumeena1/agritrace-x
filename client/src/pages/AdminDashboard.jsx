@@ -137,22 +137,34 @@ export default function AdminDashboard() {
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-label">Total Organizations</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Total Organizations</div>
+            <span style={{ fontSize: "20px" }}>🏢</span>
+          </div>
           <div className="stat-value">{organizations.length}</div>
           <div className="stat-subtext">Approved: {organizations.filter(o => o.status === "approved").length}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Active Users</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Active Users</div>
+            <span style={{ fontSize: "20px" }}>👥</span>
+          </div>
           <div className="stat-value">{users.length}</div>
           <div className="stat-subtext">Across {organizations.length} organizations</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Registered Batches</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Registered Batches</div>
+            <span style={{ fontSize: "20px" }}>🌾</span>
+          </div>
           <div className="stat-value">{batches.length}</div>
           <div className="stat-subtext">Immutable on-chain anchors</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Total Shipments</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Total Shipments</div>
+            <span style={{ fontSize: "20px" }}>🚚</span>
+          </div>
           <div className="stat-value">{transfers.length}</div>
           <div className="stat-subtext">Accepted: {transfers.filter(t => t.status === "Accepted").length}</div>
         </div>

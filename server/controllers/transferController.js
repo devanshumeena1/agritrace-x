@@ -10,7 +10,11 @@ const Organization = require("../models/Organization");
 const runTransaction = async (workFn) => {
   let session = null;
   try {
-    session = await mongoose.startSession();
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      session = await mongoose.startSession();
+    } else {
+      return await workFn(null);
+    }
   } catch (err) {
     // If sessions are not supported at all by the connection
     return await workFn(null);

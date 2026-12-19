@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm --prefix server run test",
+    "test:contracts": "npx hardhat test",
+    "build:client": "npm --prefix client run build"
   },
   "keywords": [],
   "author": "",

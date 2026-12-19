@@ -100,20 +100,29 @@ export default function InspectorDashboard() {
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-label">Certified Inspections</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Certified Inspections</div>
+            <span style={{ fontSize: "20px" }}>🔬</span>
+          </div>
           <div className="stat-value">{inspections.length}</div>
           <div className="stat-subtext">Independent audit reports</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Passed Batches</div>
-          <div className="stat-value" style={{ color: "#2e7d32" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Passed Batches</div>
+            <span style={{ fontSize: "20px" }}>✨</span>
+          </div>
+          <div className="stat-value" style={{ color: "var(--primary)" }}>
             {inspections.filter(i => i.result === "Passed").length}
           </div>
           <div className="stat-subtext">Approved for global export</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Flagged / Conditional</div>
-          <div className="stat-value" style={{ color: "#c62828" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Flagged / Conditional</div>
+            <span style={{ fontSize: "20px" }}>⚠️</span>
+          </div>
+          <div className="stat-value" style={{ color: "var(--accent-rose)" }}>
             {inspections.filter(i => ["Failed", "Conditional"].includes(i.result)).length}
           </div>
           <div className="stat-subtext">Required quarantine or re-test</div>

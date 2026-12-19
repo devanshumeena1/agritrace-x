@@ -111,21 +111,30 @@ export default function ExporterDashboard() {
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-label">Export Stock Available</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Export Stock Available</div>
+            <span style={{ fontSize: "20px" }}>🚢</span>
+          </div>
           <div className="stat-value">
-            {inventory.reduce((sum, item) => sum + (item.quantity || 0), 0)} <small>kg</small>
+            {inventory.reduce((sum, item) => sum + (item.quantity || 0), 0)} <small style={{ fontSize: "16px", color: "var(--text-muted)" }}>kg</small>
           </div>
           <div className="stat-subtext">Across {inventory.length} lots</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Packed Child Cartons</div>
-          <div className="stat-value" style={{ color: "#1565c0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Packed Child Cartons</div>
+            <span style={{ fontSize: "20px" }}>📦</span>
+          </div>
+          <div className="stat-value" style={{ color: "var(--accent-sky)" }}>
             {cartonBatches.length}
           </div>
           <div className="stat-subtext">Traceable container units</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Parent Consignments</div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div className="stat-label">Parent Consignments</div>
+            <span style={{ fontSize: "20px" }}>🌾</span>
+          </div>
           <div className="stat-value">{parentBatches.length}</div>
           <div className="stat-subtext">Source harvests</div>
         </div>
